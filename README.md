@@ -99,7 +99,7 @@ Tempo Total no Sistema (Fila + Atendimento):
 
 * **`Período simulado (180 minutos)`**: Total operational window evaluated (3 hours of continuous airport peak traffic).
 * **`Passageiros atendidos (322)`**: Total throughput of completed check-in transactions within the simulation horizon.
-* **`Taxa média de ocupação (94.69%)`**: Percentage of total counter capacity utilized ($\frac{\text{Total Service Time}}{\text{Simulation Time} \times \text{NUM\_COUNTERS}}$). A utilization above 90% indicates a system operating close to saturation.
+* **`Taxa média de ocupação (94.69%)`**: Percentage of total counter capacity utilized (`Total Service Time / (Simulation Time * NUM_COUNTERS)`). A utilization above 90% indicates a system operating close to saturation.
 * **`Tempo de Espera na Fila - Média (4.65 min)`**: Arithmetic mean of the waiting time experienced by all passengers before reaching an agent.
 * **`Tempo de Espera na Fila - Mediana (P50) (1.99 min)`**: 50th percentile of queue time; half of all passengers waited less than 1.99 minutes, showing that skewed peak queues pull the average upward.
 * **`Tempo de Espera na Fila - Percentil 95 (P95) (14.55 min)`**: Level of Service (LoS / SLA) metric indicating that 95% of passengers waited 14.55 minutes or less.

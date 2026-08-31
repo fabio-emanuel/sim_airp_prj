@@ -1,59 +1,59 @@
 # ✈️ Airport Check-in Discrete-Event Simulation (SimPy)
 
-Este repositório contém um modelo de **Simulação de Eventos Discretos (DES)** desenvolvido em Python com a biblioteca **SimPy**, projetado para analisar e dimensionar a capacidade de uma área de check-in aeroportuária composta por **5 balcões de atendimento (*counters*)** compartilhados por uma fila única.
+This repository contains a **Discrete-Event Simulation (DES)** model implemented in Python using the **SimPy** library. It is designed to model, analyze, and evaluate the operational capacity of an airport check-in area consisting of **5 counters** served by a single FIFO queue ($M/G/5$ queuing system).
 
 ---
 
-## 📐 Esquema do Modelo (Visual Arena Flowchart)
+## 📐 Simulation Flowchart (Arena-style Representation)
 
-O fluxo da simulação segue a lógica clássica de blocos de modelagem estocástica (padrão Rockwell Arena / Simio), operando como uma fila de múltiplos servidores $M/G/k$ ($M/G/5$):
+The simulation architecture follows the standard stochastic building-block logic found in tools like Rockwell Arena and Simio:
 
 ```text
-  +------------------+         +--------------------+         +---------------------+         +------------------+
-  |   CREATE BLOCK   |         |    QUEUE BLOCK     |         |    PROCESS BLOCK    |         |   DISPOSE BLOCK  |
-  | (Gerador de Pax) | ------> | (Fila Única FIFO)  | ------> | (5 Balcões Check-in)| ------> | (Saída do Sistema|
-  |  Exp(λ = 2 pax)  |         | Seize Resource(5)  |         | Delay: Tria(1, 2, 5)|         |   & Gravação Log)|
-  +------------------+         +--------------------+         +---------------------+         +------------------+
-                                                                 ▲   ▲   ▲   ▲   ▲
-                                                                 │   │   │   │   │
-                                                            [ Balcão 1 a 5 (Recurso) ]
+  +--------------------+         +--------------------+         +-----------------------+         +--------------------+
+  |    CREATE BLOCK    |         |    QUEUE BLOCK     |         |     PROCESS BLOCK     |         |    DISPOSE BLOCK   |
+  | (Passenger Gen)    | ------> | (Single FIFO Queue)| ------> | (5 Check-in Counters) | ------> | (System Departure  |
+  |  Exp(λ = 2 pax/min)|         | Seize Resource(5)  |         | Delay: Tria(1, 2, 5)  |         |   & Log Collector) |
+  +--------------------+         +--------------------+         +-----------------------+         +--------------------+
+                                                                   ▲   ▲   ▲   ▲   ▲
+                                                                   │   │   │   │   │
+                                                            [ Counter 1 to 5 (Resource) ]
 
 ```
 
-### Detalhamento dos Módulos do Sistema:
+### Module Breakdown:
 
-1. **Create (Entidades / Passageiros):** Geração contínua de passageiros no terminal segundo um processo estocástico de Poisson.
-2. **Queue (Fila Única):** Retenção das entidades até que pelo menos 1 dos 5 recursos fique disponível (*First In, First Out*).
-3. **Process (Atendimento / Seize-Delay-Release):** Alocação da entidade ao balcão livre, aplicação do tempo de serviço estocástico e liberação do recurso.
-4. **Dispose (Saída & Métricas):** Registro pontual dos timestamps e métricas de desempenho para posterior análise estatística.
+1. **Create (Entities / Passengers):** Continuous arrival of passenger entities into the terminal following a Poisson arrival process.
+2. **Queue (Single Queue):** Buffering of entities in a FIFO (*First In, First Out*) discipline until at least one of the 5 counters becomes available.
+3. **Process (Service / Seize-Delay-Release):** Seizing an idle counter resource, applying a stochastic service time duration, and releasing the resource upon completion.
+4. **Dispose (Sink & Metrics Logging):** Timestamp recording and event logging for downstream operational performance analysis.
 
 ---
 
-## ⚙️ Parâmetros Operacionais da Simulação
+## ⚙️ Model Parameters
 
-| Parâmetro | Valor | Descrição |
+| Parameter | Value | Description |
 | --- | --- | --- |
-| `NUM_COUNTERS` | `5` | Número de balcões físicos em operação simultânea. |
-| `TAXA_CHEGADA` ($\lambda$) | `2.0 pax/min` | Taxa média de chegada de passageiros (Distribuição Exponencial). |
-| `TEMPO_SERVICO` | `Triangular(1.0, 2.0, 5.0)` | Duração do atendimento em minutos ($mínimo=1.0$, $moda=2.0$, $máximo=5.0$). |
-| `SIM_TIME` | `180 min` | Janela temporal da simulação (equivalente a 3 horas de pico). |
-| `RANDOM_SEED` | `42` | Semente pseudoaleatória para reprodutibilidade dos resultados. |
+| `NUM_COUNTERS` | `5` | Number of parallel check-in counters open simultaneously. |
+| `TAXA_CHEGADA` ($\lambda$) | `2.0 pax/min` | Mean passenger arrival rate (Exponential distribution, mean inter-arrival time = 0.5 min). |
+| `SERVICE_MIN`, `SERVICE_MODE`, `SERVICE_MAX` | `1.0`, `2.0`, `5.0` min | Check-in service time distribution (`random.triangular(1.0, 5.0, 2.0)`). |
+| `SIM_TIME` | `180 min` | Total simulation run duration (representing a 3-hour operational peak window). |
+| `RANDOM_SEED` | `42` | Pseudo-random number generator seed for reproducibility. |
 
 ---
 
-## 📊 Estrutura dos Dados de Saída (`output.csv`)
+## 📊 Output Data Specification (`output.csv`)
 
-A cada passageiro processado, o modelo registra todos os marcos temporais e métricas de eficiência operacional calculadas em minutos:
+For every passenger processed through the system, the model outputs discrete event timestamps and calculated performance metrics (measured in minutes):
 
-* **`passageiro`**: Identificador único da entidade gerada (ex: `PAX_001`).
-* **`chegada`**: Timestamp (tempo do relógio da simulação) em que o passageiro chegou ao terminal.
-* **`inicio_atendimento`**: Timestamp em que o passageiro foi alocado a um balcão vago.
-* **`saida`**: Timestamp em que o atendimento foi concluído e o balcão liberado.
-* **`espera_fila`**: Tempo decorrido em fila até o início do atendimento (`inicio_atendimento - chegada`).
-* **`duracao_atendimento`**: Tempo gasto estritamente no balcão de check-in (`saida - inicio_atendimento`).
-* **`tempo_total_sistema`**: Tempo total de permanência do passageiro no subsistema de check-in (`saida - chegada`).
+* **`passageiro`**: Unique entity identifier (e.g., `PAX_001`).
+* **`chegada`**: Simulation clock timestamp when the passenger arrives at the terminal.
+* **`inicio_atendimento`**: Simulation clock timestamp when the passenger seizes an available counter and starts service.
+* **`saida`**: Simulation clock timestamp when service ends and the passenger departs the check-in area.
+* **`espera_fila`**: Total time spent waiting in the queue prior to service (`inicio_atendimento - chegada`).
+* **`duracao_atendimento`**: Net service duration at the check-in desk (`saida - inicio_atendimento`).
+* **`tempo_total_sistema`**: Total dwell time of the passenger in the check-in subsystem (`saida - chegada`).
 
-### Amostra do Arquivo de Log (Primeiros 10 Registros)
+### Sample Output (First 10 Records)
 
 | id | passageiro | chegada (min) | inicio_atendimento (min) | saida (min) | espera_fila (min) | duracao_atendimento (min) | tempo_total_sistema (min) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -70,9 +70,9 @@ A cada passageiro processado, o modelo registra todos os marcos temporais e mét
 
 ---
 
-## 🚀 Como Executar Localmente
+## 🚀 Getting Started
 
-### 1. Clonar o repositório
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/SEU_USUARIO/sim_airp_prj.git
@@ -80,7 +80,7 @@ cd sim_airp_prj
 
 ```
 
-### 2. Criar e ativar o ambiente virtual
+### 2. Create and activate a virtual environment
 
 ```bash
 python3 -m venv .venv
@@ -88,14 +88,14 @@ source .venv/bin/activate
 
 ```
 
-### 3. Instalar dependências
+### 3. Install required packages
 
 ```bash
 pip install simpy pandas numpy
 
 ```
 
-### 4. Executar a simulação
+### 4. Run the simulation
 
 ```bash
 python main.py

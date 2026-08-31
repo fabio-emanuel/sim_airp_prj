@@ -1,7 +1,3 @@
-Here is the updated, complete **`README.md`** incorporating the terminal output results and a detailed explanation for each metric line, entirely in English while preserving your original code/output identifiers:
-
----
-
 # ✈️ Airport Check-in Discrete-Event Simulation (SimPy)
 
 This repository contains a **Discrete-Event Simulation (DES)** model implemented in Python using the **SimPy** library. It is designed to model, analyze, and evaluate the operational capacity of an airport check-in area consisting of **5 counters** served by a single FIFO queue ($M/G/5$ queuing system).

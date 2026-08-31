@@ -1,3 +1,7 @@
+Here is the updated, complete **`README.md`** incorporating the terminal output results and a detailed explanation for each metric line, entirely in English while preserving your original code/output identifiers:
+
+---
+
 # ✈️ Airport Check-in Discrete-Event Simulation (SimPy)
 
 This repository contains a **Discrete-Event Simulation (DES)** model implemented in Python using the **SimPy** library. It is designed to model, analyze, and evaluate the operational capacity of an airport check-in area consisting of **5 counters** served by a single FIFO queue ($M/G/5$ queuing system).
@@ -67,6 +71,45 @@ For every passenger processed through the system, the model outputs discrete eve
 | 7 | PAX_011 | 2.6688 | 4.4995 | 6.1086 | 1.8307 | 1.6091 | 3.4398 |
 | 8 | PAX_012 | 3.1137 | 4.5115 | 6.1335 | 1.3978 | 1.6220 | 3.0198 |
 | 9 | PAX_010 | 2.2752 | 4.3555 | 6.5340 | 2.0803 | 2.1785 | 4.2588 |
+
+---
+
+## 📈 Terminal Execution & Performance Report
+
+Upon running `main.py`, the simulation consolidates the discrete records and outputs the following operational report:
+
+```text
+==================================================
+   RELATÓRIO DE PERFORMANCE DO CHECK-IN (5 BALCÕES)
+==================================================
+Período simulado           : 180 minutos
+Passageiros atendidos      : 322
+Taxa média de ocupação     : 94.69%
+--------------------------------------------------
+Tempo de Espera na Fila (min):
+  - Média                  : 4.65 min
+  - Mediana (P50)          : 1.99 min
+  - Percentil 95 (P95)     : 14.55 min
+  - Máximo                 : 16.05 min
+--------------------------------------------------
+Tempo Total no Sistema (Fila + Atendimento):
+  - Média                  : 7.29 min
+  - Percentil 95 (P95)     : 17.08 min
+==================================================
+
+```
+
+### Line-by-Line Metrics Explanation:
+
+* **`Período simulado (180 minutos)`**: Total operational window evaluated (3 hours of continuous airport peak traffic).
+* **`Passageiros atendidos (322)`**: Total throughput of completed check-in transactions within the simulation horizon.
+* **`Taxa média de ocupação (94.69%)`**: Percentage of total counter capacity utilized ($\frac{\text{Total Service Time}}{\text{Simulation Time} \times \text{NUM\_COUNTERS}}$). A utilization above 90% indicates a system operating close to saturation.
+* **`Tempo de Espera na Fila - Média (4.65 min)`**: Arithmetic mean of the waiting time experienced by all passengers before reaching an agent.
+* **`Tempo de Espera na Fila - Mediana (P50) (1.99 min)`**: 50th percentile of queue time; half of all passengers waited less than 1.99 minutes, showing that skewed peak queues pull the average upward.
+* **`Tempo de Espera na Fila - Percentil 95 (P95) (14.55 min)`**: Level of Service (LoS / SLA) metric indicating that 95% of passengers waited 14.55 minutes or less.
+* **`Tempo de Espera na Fila - Máximo (16.05 min)`**: Worst-case queue waiting time observed during the highest arrival wave.
+* **`Tempo Total no Sistema - Média (7.29 min)`**: Average end-to-end dwell time spent by a passenger in the subsystem (`espera_fila` + `duracao_atendimento`).
+* **`Tempo Total no Sistema - Percentil 95 (P95) (17.08 min)`**: 95% of passengers completed the entire check-in process within 17.08 minutes.
 
 ---
 
